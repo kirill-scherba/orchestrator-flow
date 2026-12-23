@@ -15,9 +15,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Build, test and package
-        run: make test package
+      - name: Build and test
+        run: make test
+      - name: Package tagged build
+        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+        run: make package
       - name: Publish tested archive and checksum
+        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: oflow-linux-amd64

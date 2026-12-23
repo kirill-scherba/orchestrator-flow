@@ -121,8 +121,9 @@ Use distinct input and output paths. Shell redirection truncates the destination
 
 ## Linux package and agent skill
 
-GitHub Actions runs `make test package` for pushes, pull requests and manual
-dispatches. Download the oflow-linux-amd64 artifact from a successful run.
+GitHub Actions runs `make test` for pushes, pull requests and manual runs.
+Only a tag push also runs `make package` and uploads the archive and checksum.
+Download the oflow-linux-amd64 artifact from the successful tag build.
 Extract the artifact ZIP first. From the directory with both files run
 
 ```sh
