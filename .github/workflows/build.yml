@@ -41,10 +41,10 @@ jobs:
         if: runner.os != 'Linux'
         run: |
           cabal update
-          cabal build exe:oflow --enable-tests
-          cabal test --test-show-details=direct
+          cabal build exe:oflow test:flow-tests
+          cabal test test:flow-tests --test-show-details=direct
           mkdir -p .build
-          binary="$(cabal list-bin exe:oflow | tr -d '\r')"
+          binary="$(cabal list-bin -v0 exe:oflow | tr -d '\r')"
           suffix=""
           if [[ "$RUNNER_OS" == Windows ]]; then
             binary="$(cygpath -u "$binary")"

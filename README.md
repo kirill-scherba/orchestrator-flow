@@ -150,8 +150,8 @@ The packages are unsigned. SVG requires Graphviz on PATH on every platform.
 No live configuration is bundled.
 
 On Linux, `make test package` builds and tests the native static package.
-On macOS and Windows use `cabal update`, `cabal build exe:oflow` and
-`cabal test` with GHC 9.6.7. The workflow copies the executable from
+On macOS and Windows use `cabal update`, `cabal build exe:oflow test:flow-tests` and
+`cabal test test:flow-tests` with GHC 9.6.7. The workflow copies the executable from
 `cabal list-bin exe:oflow` into .build before invoking test/package.sh.
 
 The [agent skill](skills/orchestrator-flow/SKILL.md) covers scenario edits and

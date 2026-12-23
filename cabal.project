@@ -1,0 +1,5 @@
+packages: .
+
+-- Keep the executable, test runner and list-bin on the same solver plan.
+package oflow
+  tests: True
