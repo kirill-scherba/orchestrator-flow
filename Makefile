@@ -13,6 +13,7 @@ build: image
 test: build
 	$(RUN) $(GHC) -outputdir .build/test test/Main.hs -o .build/tests
 	$(RUN) .build/tests
+	$(RUN) .build/oflow check examples/workflow.flow
 	$(RUN) .build/oflow outline examples/workflow.flow > .build/outline.txt
 	diff -u test/outline.txt .build/outline.txt
 

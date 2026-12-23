@@ -15,7 +15,7 @@ Ready:
     task_maker: plan/improve & !plan/approved -> InReview
 ```
 
-Place consecutive `##` lines directly above a scenario at the same indentation, including disabled scenarios, schedules and after-merge triggers. Remove the marker and one optional space, then join the lines with LF to form the JSON `description`. A bare `##` represents an empty line. Without a block, omit the field. Decode each line back to a separate marker. Treat the text literally, without constant expansion. The planned checker rejects detached blocks and explicit `description` fields.
+Place consecutive `##` lines directly above a scenario at the same indentation, including disabled scenarios, schedules and after-merge triggers. Remove the marker and one optional space, then join the lines with LF to form the JSON `description`. A bare `##` represents an empty line. Without a block, omit the field. Decode each line back to a separate marker. Treat the text literally, without constant expansion. The parser rejects detached blocks and explicit `description` fields.
 
 ## Settings preview
 

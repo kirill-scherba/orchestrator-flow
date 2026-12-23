@@ -42,4 +42,4 @@ The section determines the scenario header type.
 The source column belongs to the board section. Start and completion hooks live
 in the field list independently of the target. Check duplicate fields before
 calling effectiveType. It infers bridge only for an omitted type without an agent.
-The outline preview remains independent until the parser is available.
+The outline preview remains independent to tolerate partially edited input. Flow.Parser.parseFlow returns either a formatted diagnostic or a Workflow.

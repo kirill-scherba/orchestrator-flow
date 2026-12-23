@@ -2,7 +2,7 @@
 
 ## Design preview
 
-- Flow.AST defines the source tree and implicit bridge rule. Tests construct AST values directly. No parser connects source files to the AST yet.
+- Flow.AST defines the source tree and implicit bridge rule. Tests construct AST values directly. Flow.Parser uses Megaparsec to build this tree. The check command accepts files and stdin. Tests cover all three trigger forms, infrastructure, descriptions, hooks and invalid input.
 
 - Draft grammar and CLI contract documented.
 - Example covers 16 scenarios: 13 board rules, two schedules and one after-merge trigger. Five are disabled.
@@ -13,6 +13,6 @@
 
 1. Confirm status aliases, default handling and the proposed --base contract with the maintainer.
 2. Check the watchdog loader for rule ordering, label matching and absent versus false behavior.
-3. Implement a parser and check command first, followed by formatting and JSON conversion. Test against a sanitized fixture before integrating with the editor.
+3. Add semantic validation to check, followed by formatting and JSON conversion. Test against a sanitized fixture before integrating with the editor.
 
 No host configuration changes or automatic restarts are part of this milestone.

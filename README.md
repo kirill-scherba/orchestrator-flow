@@ -2,7 +2,7 @@
 
 A workflow language for editing the scenario configuration of `orchestrator-watchdog`.
 
-**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) currently supports `outline`. The files here do not run agents or change a board.
+**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline` and `check`. The files here do not run agents or change a board.
 
 ## Quick start
 
@@ -17,6 +17,8 @@ make run
 The binary is written to `.build/oflow`. The run target previews the example in Docker. On a compatible Linux host you can also run it directly.
 
 ```sh
+.build/oflow check examples/workflow.flow
+.build/oflow check - < examples/workflow.flow
 .build/oflow outline examples/workflow.flow
 .build/oflow outline - < examples/workflow.flow
 ```
@@ -43,11 +45,16 @@ The first rule moves an approved item to Ready. The second describes the develop
 
 Try changing the developer model without changing the reviewer, then find every rule that can match a card in review. These are the editing tasks the language should make easy.
 
-## Proposed CLI
+## Syntax checking
+
+`check` parses the full document without reading environment variables or running agents. It prints "Syntax OK" on success. A syntax error returns a nonzero exit code and shows the source line and column on stderr. Diagnostics may include sensitive input. Use sanitized examples when sharing output.
+
+Unknown status aliases, unresolved references, duplicates and contradictory conditions still require semantic validation.
+
+## Proposed conversion and formatting commands
 
 ```sh
 oflow decode config.json > workflow.flow
-oflow check workflow.flow
 oflow fmt workflow.flow > formatted.flow
 oflow encode workflow.flow --base config.json > candidate.json
 ```

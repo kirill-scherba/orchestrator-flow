@@ -2,6 +2,9 @@
 module Main where
 
 import Control.Monad (unless)
+import Data.Either (isLeft)
+import qualified Data.Text.IO as T
+import Flow.Parser (parseFlow)
 import qualified Flow.AST as F
 import Outline (outline)
 import System.Exit (die)
@@ -14,6 +17,7 @@ assertEqual name expected actual =
 main :: IO ()
 main = do
     testAST
+    testParser
     assertEqual "empty" "" (outline "# Notes\n\n")
     assertEqual "metadata" "" (outline "defaults:\n    retry 0\nconst A = \"x:\"\n")
     assertEqual "CRLF" "Ready:\n    a: x -> Done\n"
@@ -47,3 +51,42 @@ testAST = do
         [[merge], [agent, merge], [merge, agent]]) (die "Explicit type lost precedence")
     unless (F.target (F.trigger task) == review && start `elem` F.fields task)
         (die "Start hook and board target must remain independent")
+
+testParser :: IO ()
+testParser = do
+    input <- T.readFile "examples/workflow.flow"
+    F.Workflow ds <- either die pure (parseFlow "workflow.flow" input)
+    let boards = concat [xs | F.At _ (F.Board _ xs) <- ds]
+        schedules = concat [xs | F.At _ (F.Schedule xs) <- ds]
+        merges = concat [xs | F.At _ (F.AfterMerge xs) <- ds]
+        settings = [k | F.At _ (F.Settings k _) <- ds]
+    unless ([length boards, length schedules, length merges, length settings]
+            == [13,2,1,10]) (die "Unexpected section or scenario count")
+    case [s | F.At _ s <- boards, F.name s == "task_maker"] of
+        [s] -> do
+            let F.At _ dest = F.target (F.trigger s)
+                starts = [v | F.At _ (F.OnStart (F.SetStatus (F.At _ v))) <- F.fields s]
+            unless (dest == F.Alias "InReview" && starts == [F.Alias "InProgress"])
+                (die "Parsed hook changed the target")
+        _ -> die "Expected one task_maker"
+    let docExample = "Ready:\r\n    ## Plan\r\n    ## Дальше\r\n    x: !\"a b\" -> Done\r\n        prompt $P"
+    case parseFlow "-" docExample of
+        Right (F.Workflow [F.At _ (F.Board _ [F.At _ s])]) -> do
+            unless ([v | Just (F.At _ v) <- [F.description s]] == ["Plan\nДальше"])
+                (die "Description lost")
+            unless ([v | F.At _ (F.Prompt v) <- F.fields s] == [F.Reference "P"])
+                (die "Reference lost")
+        _ -> die "CRLF or EOF parsing failed"
+    case parseFlow "-" "git:\n    github_token env(\"UNSET_TEST_TOKEN\")\n" of
+        Right (F.Workflow [F.At _ (F.Settings "git" [F.At _ (_, F.Environment "UNSET_TEST_TOKEN")])]) -> pure ()
+        _ -> die "Expected an unresolved environment reference"
+    let bad = [ "Ready:\n   x: a -> Done"
+              , "Ready:\n    ## Detached\n\n    x: a -> Done"
+              , "Ready:\n    x: a -> Done\n        agnet foo"
+              , "Ready:\n    x: a ->"
+              , "schedule:\n    x: every 0h"
+              , "after_merge:\n    x: every 1h"
+              , "const A = \"bad\\q\""
+              , "settings:\n    items [1,]"
+              ]
+    mapM_ (\s -> unless (isLeft (parseFlow "-" s)) (die ("Accepted " ++ show s))) bad
