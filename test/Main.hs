@@ -5,6 +5,8 @@ import Control.Monad (unless)
 import Data.Either (isLeft)
 import qualified Data.Text.IO as T
 import Flow.Parser (parseFlow)
+import Flow.Validate (renderIssue, validate)
+import Data.List (isInfixOf)
 import qualified Flow.AST as F
 import Outline (outline)
 import System.Exit (die)
@@ -18,6 +20,7 @@ main :: IO ()
 main = do
     testAST
     testParser
+    testValidator
     assertEqual "empty" "" (outline "# Notes\n\n")
     assertEqual "metadata" "" (outline "defaults:\n    retry 0\nconst A = \"x:\"\n")
     assertEqual "CRLF" "Ready:\n    a: x -> Done\n"
@@ -90,3 +93,29 @@ testParser = do
               , "settings:\n    items [1,]"
               ]
     mapM_ (\s -> unless (isLeft (parseFlow "-" s)) (die ("Accepted " ++ show s))) bad
+
+testValidator :: IO ()
+testValidator = do
+    let pre = "statuses:\n    ready = \"Ready\"\n    in_progress = \"In progress\"\nReady:\n"
+        valid = pre <> "    job: ok -> InProgress\n        on_start status Ready\n        on_start add_labels ok\n        model $M\nconst M = \"model\"\nterminal: Icebox\n"
+        check source expected = do
+            tree <- either die pure (parseFlow "test" source)
+            let messages = map (renderIssue "test" source) (validate tree)
+            unless (length messages == length expected && and (zipWith isInfixOf expected messages))
+                (die ("Expected " ++ show expected ++ ", got " ++ show messages))
+    check valid []
+    check (pre <> "    job: ok & !ok -> InProgres\n        prompt $BAD\n")
+        ["both required and forbidden", "Did you mean 'InProgress'?", "Unknown constant 'BAD'"]
+    check (pre <> "    job: ok -> Ready\n        on_start status Missing\n        on_start status Ready\n")
+        ["test:6:25: Unknown status", "Duplicate field 'on_start status'"]
+    check (valid <> "schedule:\n    disabled job: every 24h\n")
+        ["Duplicate scenario 'job'"]
+    check "statuses:\n    in_review = \"A\"\n    in__review = \"B\""
+        ["Duplicate status alias"]
+    check "const M = \"A\"\nconst M = \"B\"" ["Duplicate constant"]
+    check "settings:\n    a 1\nsettings:\n    b 2" ["Duplicate section"]
+    check "git:\n    repos:\n        a true\n        a false" ["Duplicate setting"]
+    check "defaults:\n    agent master" ["Invalid default"]
+    check "after_merge:\n    disabled x:\n        on_complete action $BAD" ["Unknown constant"]
+    check "Missing:\n    x: ok -> \"Custom\"" ["Unknown status 'Missing'"]
+    check (pre <> "    x: ok -> Ready\n        retry 1\n        retry 0") ["Duplicate field 'retry'"]

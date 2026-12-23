@@ -43,3 +43,12 @@ The source column belongs to the board section. Start and completion hooks live
 in the field list independently of the target. Check duplicate fields before
 calling effectiveType. It infers bridge only for an omitted type without an agent.
 The outline preview remains independent to tolerate partially edited input. Flow.Parser.parseFlow returns either a formatted diagnostic or a Workflow.
+
+## Semantic checks
+
+Flow.Validate collects aliases and constants across the whole file before checking
+uses. This permits forward references. Scenario names share a single namespace
+across board, schedule and after-merge sections, including disabled rules.
+Hook uniqueness is per phase and nested key. Issues use source offsets and are
+sorted before display. A constant reference currently points to its enclosing
+field. This pass does not resolve secrets or contact the watchdog.

@@ -45,11 +45,11 @@ The first rule moves an approved item to Ready. The second describes the develop
 
 Try changing the developer model without changing the reviewer, then find every rule that can match a card in review. These are the editing tasks the language should make easy.
 
-## Syntax checking
+## Workflow checks
 
-`check` parses the full document without reading environment variables or running agents. It prints "Syntax OK" on success. A syntax error returns a nonzero exit code and shows the source line and column on stderr. Diagnostics may include sensitive input. Use sanitized examples when sharing output.
+`check` parses the full document without reading environment variables or running agents. It prints "Workflow OK" on success. An error returns a nonzero exit code and shows the source line and column on stderr. Diagnostics may include sensitive input. Use sanitized examples when sharing output.
 
-Unknown status aliases, unresolved references, duplicates and contradictory conditions still require semantic validation.
+After parsing, check reports unknown status aliases and constants, duplicate definitions and fields, invalid defaults and contradictory label conditions in source order. It checks disabled scenarios too. A unique one-character correction is suggested when available. Quoted status names and unmapped terminal names are literal. This does not check live board columns, provider availability or the watchdog infrastructure schema.
 
 ## Proposed conversion and formatting commands
 
