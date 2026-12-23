@@ -2,7 +2,7 @@
 
 A workflow language for editing the scenario configuration of `orchestrator-watchdog`.
 
-**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check`, `encode`, `decode` and `graph`. The files here do not run agents or change a board.
+**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check`, `encode`, `decode`, `graph` and `fmt`. The files here do not run agents or change a board.
 
 ## Quick start
 
@@ -97,7 +97,18 @@ Use `decode -` for stdin. Real configurations contain secrets. Decoding copies l
 
 The decoder groups rules by source column or trigger in first-seen order and keeps order within groups. It moves prompts into constants and factors shared retry and failure settings into defaults. It checks a full re-encode before writing output. Object key order and explicit scenario `disable: false` are ignored in this comparison. Array order is significant. Duplicate keys and unrepresentable documents fail without output. Original constant names, environment references and ordinary comments cannot be recovered from JSON.
 
-A standalone formatter is planned.
+## Format source
+
+```sh
+.build/oflow fmt examples/workflow.flow > .build/formatted.flow
+.build/oflow fmt - < .build/formatted.flow
+```
+
+The formatter accepts valid Flow and writes to stdout. It normalizes spacing,
+line endings and repeated blank lines. It keeps comments, string contents,
+constant references and environment expressions. Existing structural indentation
+must be valid. It checks stability and compares encodings with synthetic variable
+bindings before emitting output. It never reads variable values or edits the input.
 
 Use distinct input and output paths. Shell redirection truncates the destination before the tool runs. Keep inputs and outputs private because they can contain credentials.
 

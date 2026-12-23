@@ -6,6 +6,7 @@ import Data.Either (isLeft)
 import qualified Data.Text.IO as T
 import Flow.Parser (parseFlow)
 import qualified Flow.Graph as G
+import Flow.Format (formatFlow)
 import Flow.Decode (decodeFlow)
 import Data.Text.Encoding (decodeUtf8)
 import qualified Data.Text as Text
@@ -31,6 +32,7 @@ main = do
     testEncoder
     testDecoder
     testGraph
+    testFormat
     assertEqual "empty" "" (outline "# Notes\n\n")
     assertEqual "metadata" "" (outline "defaults:\n    retry 0\nconst A = \"x:\"\n")
     assertEqual "CRLF" "Ready:\n    a: x -> Done\n"
@@ -202,3 +204,13 @@ testGraph = do
         (die "Missing disabled scenario")
     unless (isLeft (run ["--scenario","missing"]) && isLeft (run ["--format","gif"]))
         (die "Invalid graph option accepted")
+
+testFormat :: IO ()
+testFormat = do
+    let raw = "\r\n# Notes\r\n\r\n\r\nsettings:\n    url   env(\"UNSET\")\nstatuses:\n    ready=\"Ready\"\nReady:\n    ##Hi  there\n    r:a&!b->Ready  \n        prompt   $P\nconst P=\"a  & b, # c\""
+        expected = "# Notes\n\nsettings:\n    url env(\"UNSET\")\nstatuses:\n    ready = \"Ready\"\nReady:\n    ## Hi  there\n    r: a & !b -> Ready\n        prompt $P\nconst P = \"a  & b, # c\"\n"
+    unless (formatFlow "-" raw == Right expected) (die ("Unexpected format result " ++ show (formatFlow "-" raw)))
+    unless (isLeft (formatFlow "-" "bad")) (die "Formatted invalid input")
+    source <- T.readFile "examples/workflow.flow"
+    formatted <- either die pure (formatFlow "-" source)
+    unless (formatFlow "-" formatted == Right formatted) (die "Unstable formatting")

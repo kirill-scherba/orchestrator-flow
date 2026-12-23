@@ -8,6 +8,7 @@ import qualified Flow.Graph as G
 import System.Directory (findExecutable)
 import System.Process (readProcessWithExitCode)
 import System.Exit (ExitCode(..))
+import Flow.Format (formatFlow)
 import Flow.Decode (decodeFlow)
 import Flow.Encode (encodeFlow, environmentNames)
 import Flow.Parser (parseFlow)
@@ -26,6 +27,9 @@ main = do
     hSetEncoding stderr utf8
     args <- getArgs
     case args of
+        ["fmt", path] -> do
+            input <- if path == "-" then T.getContents else T.readFile path
+            either die T.putStr (formatFlow path input)
         ["graph", "--help"] -> putStrLn G.usage
         "graph":path:flags -> do
             (fmt,opt) <- either die pure (G.options flags)
@@ -51,7 +55,7 @@ main = do
             else do
                 env <- catMaybes <$> traverse readVariable (environmentNames tree)
                 either report B.putStrLn (encodeFlow env tree)
-        _ -> die "Usage: oflow (outline|check|encode|decode|graph) FILE|-"
+        _ -> die "Usage: oflow (outline|check|encode|decode|graph|fmt) FILE|-"
   where
     readVariable k = fmap ((,) k . Text.pack) <$> lookupEnv (Text.unpack k)
 
