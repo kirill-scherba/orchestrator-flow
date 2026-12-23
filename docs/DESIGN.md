@@ -24,3 +24,22 @@ Check and fmt do not write the input. Send diagnostics with file, line, column a
 4. Preserve embedded quotes, Unicode, literal placeholders, disabled rules and omitted optional fields.
 5. Test invalid indentation, unknown fields, duplicate names, missing constants and contradictory labels.
 6. Verify formatter idempotence. JSON retains `##` descriptions but loses ordinary comments, constant names and source layout. Round-trip equality applies to configuration semantics.
+
+## Source tree
+
+[Flow.AST](../src/Flow/AST.hs) stores declarations and fields in source order.
+Keep duplicates so the checker can report both locations. Offsets count characters
+from zero and exclude the end position. References remain unresolved during parsing.
+
+The section determines the scenario header type.
+
+| Section | Header | Meaning |
+| --- | --- | --- |
+| Board | Scenario Transition | Label conditions and target column |
+| Schedule | Scenario Hours | Interval in hours |
+| AfterMerge | Scenario () | No additional trigger data |
+
+The source column belongs to the board section. Start and completion hooks live
+in the field list independently of the target. Check duplicate fields before
+calling effectiveType. It infers bridge only for an omitted type without an agent.
+The outline preview remains independent until the parser is available.

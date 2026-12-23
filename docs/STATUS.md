@@ -2,6 +2,8 @@
 
 ## Design preview
 
+- Flow.AST defines the source tree and implicit bridge rule. Tests construct AST values directly. No parser connects source files to the AST yet.
+
 - Draft grammar and CLI contract documented.
 - Example covers 16 scenarios: 13 board rules, two schedules and one after-merge trigger. Five are disabled.
 - The example comes from a December 2026 workflow snapshot. It includes a draft of all 18 top-level keys. Repository lists, endpoints and OpenCode invocation are illustrative.
