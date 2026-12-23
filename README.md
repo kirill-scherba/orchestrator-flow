@@ -2,7 +2,7 @@
 
 A workflow language for editing the scenario configuration of `orchestrator-watchdog`.
 
-**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check` and `encode`. The files here do not run agents or change a board.
+**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check`, `encode` and `decode`. The files here do not run agents or change a board.
 
 ## Quick start
 
@@ -64,12 +64,19 @@ umask 077
 
 Use `-` for stdin. The encoder emits compact UTF-8 JSON in source scenario order. Missing variables and invalid workflows fail before any JSON is written. The shell still truncates the destination before running the command. Do not share generated files or run untrusted workflows with sensitive environment variables. Review the order, settings and credentials before deployment. Encoding never restarts the watchdog.
 
-## Proposed conversion and formatting commands
+## Import a watchdog configuration
 
 ```sh
-oflow decode config.json > workflow.flow
-oflow fmt workflow.flow > formatted.flow
+make example
+.build/oflow decode .build/example.json > .build/imported.flow
+.build/oflow check .build/imported.flow
 ```
+
+Use `decode -` for stdin. Real configurations contain secrets. Decoding copies literal values into the output, including tokens and webhook URLs. Use a private directory with restrictive permissions. Never commit real imports.
+
+The decoder groups rules by source column or trigger in first-seen order and keeps order within groups. It moves prompts into constants and factors shared retry and failure settings into defaults. It checks a full re-encode before writing output. Object key order and explicit scenario `disable: false` are ignored in this comparison. Array order is significant. Duplicate keys and unrepresentable documents fail without output. Original constant names, environment references and ordinary comments cannot be recovered from JSON.
+
+A standalone formatter is planned.
 
 Use distinct input and output paths. Shell redirection truncates the destination before the tool runs. Keep inputs and outputs private because they can contain credentials.
 

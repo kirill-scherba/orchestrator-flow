@@ -8,7 +8,7 @@ Represent board, scheduled and after-merge triggers as separate constructors. St
 
 ## File contract
 
-Encode validates a standalone document. It flattens settings, preserves scenario order using Aeson Series and omits disable when false. Board sections group scenarios, so a future decoder needs an ordering policy before deployment. No base file is read. Environment references resolve only during encoding. The CLI passes referenced variables to a pure encoder.
+Encode validates a standalone document. It flattens settings, preserves scenario order using Aeson Series and omits disable when false. Board sections group scenarios, so the decoder keeps first-seen group order and source order within each group. It compares re-encoded JSON recursively, ignoring object order and explicit false scenario disable flags. Decode returns source text and has no file or network side effects. No base file is read. Environment references resolve only during encoding. The CLI passes referenced variables to a pure encoder.
 
 Check and fmt do not write the input. Send diagnostics with file, line, column and rule name to stderr. Return nonzero on failure and emit no partial configuration. The CLI cannot protect a file already truncated by shell redirection.
 

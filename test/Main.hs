@@ -5,6 +5,9 @@ import Control.Monad (unless)
 import Data.Either (isLeft)
 import qualified Data.Text.IO as T
 import Flow.Parser (parseFlow)
+import Flow.Decode (decodeFlow)
+import Data.Text.Encoding (decodeUtf8)
+import qualified Data.Text as Text
 import Flow.Encode (encodeFlow, environmentNames)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString.Lazy.Char8 as Bytes
@@ -25,6 +28,7 @@ main = do
     testParser
     testValidator
     testEncoder
+    testDecoder
     assertEqual "empty" "" (outline "# Notes\n\n")
     assertEqual "metadata" "" (outline "defaults:\n    retry 0\nconst A = \"x:\"\n")
     assertEqual "CRLF" "Ready:\n    a: x -> Done\n"
@@ -147,3 +151,28 @@ testEncoder = do
     unless ("\"scenarios\":{\"z\":" `isInfixOf` Bytes.unpack bytes) (die "Scenario order changed")
     invalid <- either die pure (parseFlow "-" "settings:\n    scenarios 1")
     unless (isLeft (encodeFlow [] invalid)) (die "Reserved root key collision")
+
+testDecoder :: IO ()
+testDecoder = do
+    let board = "{\"trigger_status\":\"Ready\",\"next_status\":\"Ready\",\"type\":\"bridge\",\"disable\":false}"
+        input = "{\"statuses\":{\"ready\":\"Ready\"},\"scenarios\":{\"z\":" <> board <>
+            ",\"job\":{\"agent\":\"bot\",\"trigger\":{\"type\":\"after_merge\"}}," <>
+            "\"a\":" <> board <> "}}"
+    source <- either die pure (decodeFlow input)
+    assertEqual "ordered grouping"
+        "statuses:\n    ready = \"Ready\"\n\nReady:\n    z: -> Ready\n\n    a: -> Ready\n\nafter_merge:\n    job:\n        agent \"bot\"\n"
+        (Text.unpack (Text.stripEnd source <> "\n"))
+    let bad = [ "{\"scenarios\":{},\"scenarios\":{}}"
+              , "{\"scenarios\":{\"job\":{\"unknown\":true}}}"
+              , "{\"scenarios\":{},\"unsupported\":null}"
+              , "{"
+              ]
+    unless (all (isLeft . decodeFlow) bad) (die "Lossy or invalid JSON accepted")
+    example <- T.readFile "examples/workflow.flow"
+    flow <- either die pure (parseFlow "-" example)
+    bytes <- either (die . show) pure (encodeFlow [(k,"fixture") | k <- environmentNames flow] flow)
+    decoded <- either die pure (decodeFlow (decodeUtf8 (Bytes.toStrict bytes)))
+    roundTree <- either die pure (parseFlow "-" decoded)
+    roundBytes <- either (die . show) pure (encodeFlow [] roundTree)
+    unless (JSON.eitherDecode bytes == (JSON.eitherDecode roundBytes :: Either String JSON.Value))
+        (die "Full fixture round trip changed JSON")

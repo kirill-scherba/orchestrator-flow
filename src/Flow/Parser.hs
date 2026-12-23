@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module Flow.Parser (parseFlow) where
+module Flow.Parser (parseFlow, quoted) where
 
 import Control.Monad (void, when)
 import Data.Aeson (eitherDecodeStrict')
