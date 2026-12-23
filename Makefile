@@ -1,10 +1,13 @@
-IMAGE := orchestrator-flow:ghc-9.0.2
+# Bookworm arm64 libc.a uses small-GOT relocations that overflow in static links.
+ARCH := $(shell uname -m)
+SUITE ?= $(if $(filter aarch64 arm64,$(ARCH)),trixie,bookworm)
+IMAGE := orchestrator-flow:$(SUITE)-$(ARCH)
 RUN := docker run --rm --network none --user $(shell id -u):$(shell id -g) -v "$(CURDIR):/work:ro" -v "$(CURDIR)/.build:/work/.build" $(IMAGE)
 GHC := ghc -Wall -isrc
 
 .PHONY: image build test run repl
 image:
-	docker build -t $(IMAGE) .
+	docker build --build-arg SUITE=$(SUITE) -t $(IMAGE) .
 	mkdir -p .build/app .build/test
 
 build: image

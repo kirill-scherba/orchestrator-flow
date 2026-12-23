@@ -14,7 +14,7 @@
 - Draft grammar and CLI contract documented.
 - Example covers 16 scenarios: 13 board rules, two schedules and one after-merge trigger. Five are disabled.
 - The example comes from a December 2026 workflow snapshot. It includes a draft of all 18 top-level keys. Repository lists, endpoints and OpenCode invocation are illustrative.
-- Docker builds the Haskell CLI with GHC 9.0.2. The outline command previews descriptions and rule headers from files or stdin. Tests cover basic examples, a QuickCheck property and the full example output.
+- Docker uses Debian Bookworm on amd64 and Trixie on arm64. Bookworm arm64 libc.a can overflow R_AARCH64_LD64_GOTPAGE_LO15 during static linking. The outline command previews descriptions and rule headers from files or stdin. Tests cover basic examples, a QuickCheck property and the full example output.
 
 ## Next milestone
 
