@@ -8,6 +8,8 @@ Represent board, scheduled and after-merge triggers as separate constructors. St
 
 ## Proposed file contract
 
+The full-document preview in `examples/workflow.flow` explores standalone encoding. The following earlier base-file proposal remains an alternative for partial workflows.
+
 Decode reads a complete watchdog JSON document. Encode requires a base document for a full configuration. Copy unmanaged top-level fields from that base and replace only the three managed sections. Never load secrets into DSL constants from unrelated sections. Preserve the base order of existing scenario keys and append new names in source order until precedence semantics have been verified. A generic unordered JSON map alone cannot preserve this order.
 
 If a base entry has explicit disable=false and the rule remains enabled, retain it. When enabling a disabled rule, remove its true flag. Removing a rule removes the corresponding scenario. Show removals in the future editor before applying.

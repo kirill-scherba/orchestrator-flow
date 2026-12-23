@@ -2,7 +2,7 @@
 
 Editing a GitHub Projects workflow currently requires navigating nested JSON with long prompts. The primary user wants to scan transitions by source column and expand one scenario to edit its labels, agent or hooks.
 
-The existing watchdog owns scheduling, matching, repository locks, model calls and GitHub operations. Its JSON configuration remains the interface. The CLI handles just three top-level keys: `statuses`, `terminal_statuses` and `scenarios`. Never commit the host configuration, tokens or webhook URLs.
+The existing watchdog owns scheduling, matching, repository locks, model calls and GitHub operations. Its JSON configuration remains the interface. The full example covers infrastructure and workflow. Only the workflow outline is implemented. Never commit the host configuration, tokens or webhook URLs.
 
 ## Decisions
 

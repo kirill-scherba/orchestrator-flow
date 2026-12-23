@@ -1,3 +1,102 @@
+# Runtime
+
+settings:
+    $schema "config.schema.json"
+    poll_interval 30s
+    timeout 1h
+    max_concurrent 1
+    log_level info
+    events_file "/tmp/orchestrator-events.jsonl"
+
+experimental:
+    use_prolog_selector true
+    execute_prolog_selector false
+
+# Infrastructure
+
+opencode:
+    command "opencode"
+    args ["run", "--format=json"]
+    mode http
+    url env("OPENCODE_URL")
+    session:
+        enabled true
+        prefix "orch"
+
+git:
+    worktree_dir "/tmp/orch-workspace"
+    github_token env("GITHUB_TOKEN")
+    repos:
+        "kirill-scherba/orchestrator-watchdog":
+            base_branch "main"
+
+mcp_servers:
+    github:
+        url env("GITHUB_MCP_URL")
+    gitlab:
+        url env("GITLAB_MCP_URL")
+    memory:
+        url env("MEMORY_MCP_URL")
+    discord:
+        url env("DISCORD_MCP_URL")
+    prolog:
+        url env("PROLOG_MCP_URL")
+
+notify:
+    discord_webhook_url env("DISCORD_WEBHOOK_URL")
+    opencode_notify_port 7799
+
+# Board and repositories
+
+matrica_board:
+    owner "kirill-scherba"
+    number 9
+    title "Matrica"
+
+locks:
+    scope repository
+    key_template "orchestrator/lock/{owner}/{repo}"
+    one_active_scenario_per_repository true
+
+projects:
+    matrica:
+        repos [
+            "example/agent-chat",
+            "example/memory",
+            "example/transport",
+            "example/search",
+            "example/gateway",
+            "example/board",
+            "example/worker",
+            "example/console"
+        ]
+    own:
+        repos [
+            "kirill-scherba/orchestrator-watchdog",
+            "example/editor",
+            "example/cli",
+            "example/docs",
+            "example/server",
+            "example/client",
+            "example/tools"
+        ]
+
+sources:
+    "github.com":
+        provider github
+        git_url "git@github.com:"
+        api_mcp github
+    "gitlab.example.org":
+        provider gitlab
+        git_url "git@gitlab.example.org:"
+        api_mcp gitlab
+    "gitlab.example.net":
+        provider gitlab
+        git_url "git@gitlab.example.net:"
+        api_mcp gitlab
+
+# Workflow
+
 statuses:
     backlog = "Backlog"
     ready = "Ready"

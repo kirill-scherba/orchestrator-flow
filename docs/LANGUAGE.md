@@ -17,6 +17,12 @@ Ready:
 
 Place consecutive `##` lines directly above a scenario at the same indentation, including disabled scenarios, schedules and after-merge triggers. Remove the marker and one optional space, then join the lines with LF to form the JSON `description`. A bare `##` represents an empty line. Without a block, omit the field. Decode each line back to a separate marker. Treat the text literally, without constant expansion. The planned checker rejects detached blocks and explicit `description` fields.
 
+## Settings preview
+
+The [example](../examples/workflow.flow) proposes a full document. Flatten the six fields under `settings:` into the JSON root, including `$schema`. Other infrastructure sections map to objects of the same name. Indent nested objects and quote dynamic keys. Use JSON arrays for lists. Bare durations and enum names are strings. The proposed `env("NAME")` syntax references a string supplied at encode time. Missing variables must fail encoding. The preview never reads the environment.
+
+The CLI currently skips these sections in outlines. The example uses synthetic repository names, endpoints and command arguments. It is a layout study, not a deployment configuration.
+
 ## Status names
 
 `statuses:` maps JSON keys to exact board strings using `key = "value"`. A reference uses the key in PascalCase: `in_review` becomes `InReview` and resolves to the board string `"In review"`. Reject alias collisions. Quoted board strings are also valid. In the terminal list only, an unmapped identifier denotes its literal name, as with Icebox.

@@ -14,10 +14,13 @@ outline input = intercalate "\n" (map unlines (sections meaningful))
       | null line || "#" `isPrefixOf` dropWhile isSpace line = attach [] rest
       | isRule line = intercalate "\n" (reverse (line:pending)) : attach [] rest
       | otherwise = line : attach [] rest
+    metadata = ["settings:", "experimental:", "opencode:", "git:", "mcp_servers:",
+                "notify:", "matrica_board:", "locks:", "projects:", "sources:",
+                "statuses:", "defaults:"]
     sections [] = []
     sections (header:rest)
       | indented header = sections rest
-      | ":" `isSuffixOf` header && header `notElem` ["statuses:", "defaults:"] =
+      | ":" `isSuffixOf` header && header `notElem` metadata =
           (header : filter isRule block) : sections next
       | otherwise = sections next
       where (block, next) = span indented rest
