@@ -37,3 +37,7 @@ example: build
 graph: build
 	$(RUN) .build/oflow graph examples/workflow.flow --agents --show-disabled --format svg > .build/workflow.svg.tmp
 	mv .build/workflow.svg.tmp .build/workflow.svg
+
+.PHONY: package
+package: build
+	sh test/package.sh

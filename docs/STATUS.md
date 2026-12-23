@@ -23,3 +23,9 @@
 3. Evaluate editor and agent interfaces against the sanitized fixture.
 
 No host configuration changes or automatic restarts are part of this milestone.
+
+## Distribution
+
+GitHub Actions builds a Linux amd64 artifact and SHA-256 file. Run make test
+package to reproduce the job. The package includes the orchestrator-flow skill
+and its language reference. The skill describes candidate editing, not activation.

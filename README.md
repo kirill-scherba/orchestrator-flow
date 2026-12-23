@@ -118,3 +118,28 @@ Use distinct input and output paths. Shell redirection truncates the destination
 - [Language reference](docs/LANGUAGE.md)
 - [Architecture and compatibility](docs/DESIGN.md)
 - [Status and next steps](docs/STATUS.md)
+
+## Linux package and agent skill
+
+GitHub Actions runs `make test package` for pushes, pull requests and manual
+dispatches. Download the oflow-linux-amd64 artifact from a successful run.
+Extract the artifact ZIP first. From the directory with both files run
+
+```sh
+sha256sum -c oflow-linux-amd64.tar.gz.sha256
+tar -xzf oflow-linux-amd64.tar.gz
+cd oflow-linux-amd64
+./oflow check examples/workflow.flow
+./oflow graph examples/workflow.flow --scenario developer --agents
+```
+
+Use a compatible Linux x86-64 host with glibc and libgmp. SVG also requires
+Graphviz. The same files are generated locally under .build by make package.
+The tar archive preserves executable permissions. No live configuration is bundled.
+
+The [agent skill](skills/orchestrator-flow/SKILL.md) covers scenario edits and
+verification. The archive includes a self-contained skills/orchestrator-flow
+directory with the language reference. Register that directory in the agent's
+skill loader and put oflow on its PATH. No agent is configured automatically.
+The package smoke test extracts the scenario from the skill and applies it to
+a temporary copy of the example. It checks, formats and diagrams the result.
