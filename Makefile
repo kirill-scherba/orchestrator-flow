@@ -14,6 +14,8 @@ test: build
 	$(RUN) $(GHC) -outputdir .build/test test/Main.hs -o .build/tests
 	$(RUN) .build/tests
 	$(RUN) .build/oflow check examples/workflow.flow
+	$(RUN) .build/oflow graph examples/workflow.flow --format svg --show-disabled > .build/test.svg
+	grep -q "<svg" .build/test.svg
 	$(RUN) .build/oflow outline examples/workflow.flow > .build/outline.txt
 	diff -u test/outline.txt .build/outline.txt
 
@@ -30,3 +32,8 @@ example: build
 	    PROLOG_MCP_URL=fixture DISCORD_WEBHOOK_URL=fixture \
 	    .build/oflow encode examples/workflow.flow > .build/example.json.tmp
 	mv .build/example.json.tmp .build/example.json
+
+.PHONY: graph
+graph: build
+	$(RUN) .build/oflow graph examples/workflow.flow --agents --show-disabled --format svg > .build/workflow.svg.tmp
+	mv .build/workflow.svg.tmp .build/workflow.svg

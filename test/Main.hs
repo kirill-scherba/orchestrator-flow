@@ -5,6 +5,7 @@ import Control.Monad (unless)
 import Data.Either (isLeft)
 import qualified Data.Text.IO as T
 import Flow.Parser (parseFlow)
+import qualified Flow.Graph as G
 import Flow.Decode (decodeFlow)
 import Data.Text.Encoding (decodeUtf8)
 import qualified Data.Text as Text
@@ -29,6 +30,7 @@ main = do
     testValidator
     testEncoder
     testDecoder
+    testGraph
     assertEqual "empty" "" (outline "# Notes\n\n")
     assertEqual "metadata" "" (outline "defaults:\n    retry 0\nconst A = \"x:\"\n")
     assertEqual "CRLF" "Ready:\n    a: x -> Done\n"
@@ -176,3 +178,27 @@ testDecoder = do
     roundBytes <- either (die . show) pure (encodeFlow [] roundTree)
     unless (JSON.eitherDecode bytes == (JSON.eitherDecode roundBytes :: Either String JSON.Value))
         (die "Full fixture round trip changed JSON")
+
+testGraph :: IO ()
+testGraph = do
+    input <- T.readFile "examples/workflow.flow"
+    tree <- either die pure (parseFlow "-" input)
+    let run args = do
+            (fmt,opt) <- G.options args
+            G.graph fmt opt tree
+        render = either die pure . run
+    plain <- render ["--format","ascii"]
+    full <- render ["--format","ascii","--show-disabled","--agents","--labels"]
+    unless (length (Text.lines plain) == 11 && length (Text.lines full) == 16)
+        (die "Unexpected graph size")
+    unless (all (\s -> Text.isInfixOf s full)
+        ["every 24h","@falconer","after_merge","!plan/approved","@architect"])
+        (die "Missing trigger, label or agent")
+    one <- render ["--scenario","developer","--compact"]
+    unless (Text.isInfixOf "developer" one && not (Text.isInfixOf "reviewer" one))
+        (die "Unexpected scenario filter")
+    hidden <- render ["--scenario","discover_features","--format","dot"]
+    unless (Text.isInfixOf "style=dashed" hidden && Text.isInfixOf "72h" hidden)
+        (die "Missing disabled scenario")
+    unless (isLeft (run ["--scenario","missing"]) && isLeft (run ["--format","gif"]))
+        (die "Invalid graph option accepted")

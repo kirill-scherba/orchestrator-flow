@@ -2,7 +2,7 @@
 
 A workflow language for editing the scenario configuration of `orchestrator-watchdog`.
 
-**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check`, `encode` and `decode`. The files here do not run agents or change a board.
+**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check`, `encode`, `decode` and `graph`. The files here do not run agents or change a board.
 
 ## Quick start
 
@@ -44,6 +44,27 @@ Ready:
 The first rule moves an approved item to Ready. The second describes the developer scenario. Its agent is **master**. The arrow records the target column. The explicit start hook tells the watchdog when to change the status. The [full example](examples/workflow.flow) defines the constants and common defaults.
 
 Try changing the developer model without changing the reviewer, then find every rule that can match a card in review. These are the editing tasks the language should make easy.
+
+## Workflow graphs
+
+```sh
+make graph
+.build/oflow graph examples/workflow.flow --agents --labels
+.build/oflow graph examples/workflow.flow --compact --format dot
+.build/oflow graph examples/workflow.flow --show-disabled --format ascii
+.build/oflow graph examples/workflow.flow --scenario developer
+```
+
+Mermaid is the default. Use a fenced mermaid block in a compatible Markdown viewer.
+The SVG backend needs Graphviz on PATH. Run `make graph` to use the bundled Docker
+version and write `.build/workflow.svg`. The other formats need no extra tools.
+Use `graph --help` for the full syntax. Use `-` to read stdin.
+
+By default the graph shows enabled scenarios as nodes between source and target.
+Compact mode moves board scenario names to edges. Explicit selection includes
+disabled rules. Dashed edges mark disabled scenarios. Schedule and after-merge
+triggers stop at their tasks. Only declared targets are shown, not transient
+start hooks, error handling or inferred effects. Graphs exclude settings and prompts.
 
 ## Workflow checks
 
