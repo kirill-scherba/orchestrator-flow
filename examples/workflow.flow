@@ -1,0 +1,162 @@
+statuses:
+    backlog = "Backlog"
+    ready = "Ready"
+    in_progress = "In progress"
+    in_review = "In review"
+    done = "Done"
+    bugfix = "Bugfix"
+    failed = "Failed"
+
+terminal: Done, Bugfix, Failed, Icebox
+
+defaults:
+    retry 0
+    on_failure move_to_failed
+
+Backlog:
+    plan_improve_to_ready: plan/improve -> Ready
+        type bridge
+        description $DESC_PLAN_IMPROVE_TO_READY
+
+    plan_approved_to_ready: plan/approved -> Ready
+        type bridge
+        description $DESC_PLAN_APPROVED_TO_READY
+
+    plan_falconer_to_manager: plan/falconer & !plan/manager_assigned -> Backlog
+        type bridge
+        on_complete add_labels plan/manager_assigned
+        description $DESC_PLAN_FALCONER_TO_MANAGER
+
+    manager_find_issues: plan/manager_assigned & !plan/manager_checked -> Backlog
+        agent manager
+        model $DEEPSEEK_FLASH
+        prompt $MANAGER_FIND_ISSUES
+        on_complete add_labels plan/manager_checked
+        description $DESC_MANAGER_FIND_ISSUES
+
+    disabled merchant_plan: plan/marketing & !plan/marketing_approved -> InReview
+        projects matrica, own
+        agent merchant
+        model $GPT
+        prompt $MERCHANT_PLAN
+        description $DESC_MERCHANT_PLAN
+
+Ready:
+    task_maker: plan/improve & !plan/approved -> InReview
+        agent architect
+        model $DEEPSEEK_PRO
+        prompt $TASK_MAKER
+        on_start status InProgress
+        description $DESC_TASK_MAKER
+
+    developer: plan/approved -> InProgress
+        agent master
+        model $KIMI
+        prompt $DEVELOPER
+        on_start status InProgress
+        on_complete action detect_pull_request
+        description $DESC_DEVELOPER
+
+InProgress:
+    reviewer: plan/approved -> InReview
+        agent guard
+        model $GPT
+        prompt $REVIEWER
+        on_complete action check_changes_requested
+        description $DESC_REVIEWER
+
+InReview:
+    merge: approved -> Done
+        type merge
+        merge_method merge
+        delete_branch true
+        pull_main true
+        remove_worktree true
+        description $DESC_MERGE
+
+    plan_to_execute: plan/approved & !ai/approved -> Ready
+        type bridge
+        description $DESC_PLAN_TO_EXECUTE
+
+    manager_launch_task: plan/improve & !plan/approved -> InReview
+        agent manager
+        model $DEEPSEEK_FLASH
+        prompt $MANAGER_LAUNCH_TASK
+        description $DESC_MANAGER_LAUNCH_TASK
+
+    manager_merge_pr: plan/approved & ai/approved & !approved -> InReview
+        agent manager
+        model $DEEPSEEK_FLASH
+        prompt $MANAGER_MERGE_PR
+        description $DESC_MANAGER_MERGE_PR
+
+    disabled merchant_execute: plan/marketing & plan/marketing_approved & !plan/marketing_done -> Done
+        projects matrica, own
+        agent merchant
+        model $DEEPSEEK_FLASH
+        prompt $MERCHANT_EXECUTE
+        on_start add_labels plan/marketing_done
+        description $DESC_MERCHANT_EXECUTE
+
+schedule:
+    disabled discover_code: every 24h
+        projects matrica, own
+        agent falconer
+        model $DEEPSEEK_PRO
+        prompt $DISCOVER_CODE
+        description $DESC_DISCOVER_CODE
+
+    disabled discover_features: every 72h
+        projects matrica
+        agent stargazer
+        model $GPT
+        prompt $DISCOVER_FEATURES
+        description $DESC_DISCOVER_FEATURES
+
+after_merge:
+    disabled publish_marketing:
+        projects own
+        agent baron
+        model $GPT
+        prompt $PUBLISH_MARKETING
+        description $DESC_PUBLISH_MARKETING
+
+# Models
+
+const DEEPSEEK_PRO = "deepseek/deepseek-v4-pro"
+const KIMI = "ollama-cloud/kimi-k2.7-code"
+const GPT = "openai/gpt-5.5"
+const DEEPSEEK_FLASH = "deepseek/deepseek-flash"
+
+# Prompts
+
+const MANAGER_FIND_ISSUES = "Evaluate issue #{issue_number} from {owner}/{repo}. If the task is simple and safe — add label plan/improve. Add a comment explaining your decision. Report to His Majesty."
+const MERCHANT_PLAN = "Create a marketing plan for {owner}/{repo} for issue #{issue_number}. Follow your Phase 1 methodology. Post the plan as a comment on this issue."
+const TASK_MAKER = "Take the task #{issue_number}, familiarize yourself with the project and expand it: create a full implementation plan and save the task back. Add a comment to the GitHub issue describing what was done and the plan."
+const DEVELOPER = "Take issue #{issue_number} from {owner}/{repo} execute it according to task-workflow, and create a PR. Or take PR #{pr_number} from {owner}/{repo} and fix all described mistakes. When making changes, keep the Memory Bank documentation (docs/*.md) in sync — update it if architecture, design decisions, or operation order changed."
+const REVIEWER = "Review PR #{pr_number} from {owner}/{repo}. Post a detailed review comment via github_pull_request_create_review covering architecture, correctness, and docs consistency. If everything is correct and no changes are needed, add the 'ai/approved' label to both the PR and the connected issue #{issue_number} using github_issue_add_labels. If there are issues, list them clearly in the review comment and do NOT add 'ai/approved'."
+const MANAGER_LAUNCH_TASK = "Issue #{issue_number} from {owner}/{repo}. Check memory/project/orchestrator/tracker/{owner}/{repo}/#{issue_number} — if this is your tracked issue, review the implementation plan. If satisfied — add label plan/approved. Add a comment explaining your decision. Report to His Majesty."
+const MANAGER_MERGE_PR = "PR #{pr_number} from {owner}/{repo} needs your review. If this PR is linked to your tracked issue in memory/project/orchestrator/tracker/ — add label 'approved': сall github_issue_add_labels with labels=[\"approved\"]. The label MUST be exactly `approved`, not `ai/approved`. Add a comment to the PR explaining your decision. Report to His Majesty what you did."
+const MERCHANT_EXECUTE = "Execute the approved marketing plan for {owner}/{repo} from issue #{issue_number}. Follow your Phase 2 methodology. Save to tracker, create development issues."
+const DISCOVER_CODE = "Scan {owner}/{repo} for code quality issues. Follow your standard methodology. Use the tracker to skip if scanned recently."
+const DISCOVER_FEATURES = "Study {owner}/{repo} and propose feature improvements. Follow your standard methodology. Use the tracker to skip if scanned recently."
+const PUBLISH_MARKETING = "Summarize the changes in PR #{pr_number} from {owner}/{repo}. Write a concise changelog entry, highlight key improvements, and suggest social media post text. Create a GitHub issue via github_issue_create_task with title 'Marketing: PR #{pr_number} {owner}/{repo}' and the summary as body."
+
+# Descriptions
+
+const DESC_PLAN_IMPROVE_TO_READY = "Promotes issue from Backlog to Ready when the improvement label is set"
+const DESC_PLAN_APPROVED_TO_READY = "Promotes issue from Backlog to Ready when the plan is approved"
+const DESC_PLAN_FALCONER_TO_MANAGER = "Switch falconer issue with plan/falconer to manager with plan/manager_assigned"
+const DESC_MANAGER_FIND_ISSUES = "Managers find issues to work on"
+const DESC_MERCHANT_PLAN = "Купец составляет маркетинговый план для проекта"
+const DESC_TASK_MAKER = "AI expands issue into a full implementation plan and saves it back"
+const DESC_DEVELOPER = "AI executes the task: writes code, tests, creates a PR"
+const DESC_REVIEWER = "AI reviews the PR and adds ai/approved label if everything is correct"
+const DESC_MERGE = "Merges the PR when approved by a human"
+const DESC_PLAN_TO_EXECUTE = "Returns issue from In review to Ready when plan is approved but AI review not yet passed (or not needed)"
+const DESC_MANAGER_LAUNCH_TASK = "Managers launch tasks after plan/improve"
+const DESC_MANAGER_MERGE_PR = "Managers merge PRs"
+const DESC_MERCHANT_EXECUTE = "Купец выполняет утверждённый маркетинговый план"
+const DESC_DISCOVER_CODE = "Proactively analyzes codebase quality and creates improvement issues (schedule: 24h)"
+const DESC_DISCOVER_FEATURES = "Proactively suggests new features and architectural improvements (schedule: 72h)"
+const DESC_PUBLISH_MARKETING = "After a PR is merged, summarizes changes and creates marketing content"
