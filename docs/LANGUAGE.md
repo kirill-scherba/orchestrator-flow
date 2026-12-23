@@ -69,7 +69,7 @@ These fragments illustrate headers. The first emits trigger.type = schedule and 
 ## Fields
 
 - `defaults:` supplies retry (nonnegative integer) and on_failure (string) to all rules. Explicit values override defaults. Decode may factor out a field only when present with the same value in every rule.
-- String fields are type, agent, model, prompt, merge_method and on_failure. Use a bare token, a JSON string or a constant reference. A missing type stays absent. The fixture uses bridge and merge as explicit types.
+- String fields are type, agent, model, prompt, merge_method and on_failure. Use a bare token, a JSON string or a constant reference. An explicit type always wins. After resolving defaults, infer `type bridge` only when both `type` and `agent` are absent. With an agent, leave an omitted type absent. When printing Flow, omit `type bridge` only when the same rule would infer it. Keep `type merge` explicit.
 - delete_branch, pull_main and remove_worktree take true or false. projects takes a comma-separated string list.
 - on_start and on_complete take a nested field and its value. The fixture uses status (status reference), action (string) and add_labels (comma-separated list). Merge distinct nested keys into one object. Reject duplicate nested keys.
 - `on_start status InProgress` sets on_start.status independently of next_status. For task_maker the start status is In progress and the target is In review.

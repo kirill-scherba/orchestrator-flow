@@ -28,7 +28,6 @@ The preview shows section headings, attached `##` descriptions and rule headers 
 ```text
 Backlog:
     plan_approved_to_ready: plan/approved -> Ready
-        type bridge
 
 Ready:
     ## AI executes the task: writes code, tests, creates a PR

@@ -115,15 +115,12 @@ defaults:
 Backlog:
     ## Promotes issue from Backlog to Ready when the improvement label is set
     plan_improve_to_ready: plan/improve -> Ready
-        type bridge
 
     ## Promotes issue from Backlog to Ready when the plan is approved
     plan_approved_to_ready: plan/approved -> Ready
-        type bridge
 
     ## Switch falconer issue with plan/falconer to manager with plan/manager_assigned
     plan_falconer_to_manager: plan/falconer & !plan/manager_assigned -> Backlog
-        type bridge
         on_complete add_labels plan/manager_assigned
 
     ## Managers find issues to work on
@@ -175,7 +172,6 @@ InReview:
 
     ## Returns issue from In review to Ready when plan is approved but AI review not yet passed (or not needed)
     plan_to_execute: plan/approved & !ai/approved -> Ready
-        type bridge
 
     ## Managers launch tasks after plan/improve
     manager_launch_task: plan/improve & !plan/approved -> InReview
