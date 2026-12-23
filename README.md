@@ -2,7 +2,26 @@
 
 A workflow language for editing the scenario configuration of `orchestrator-watchdog`.
 
-**Design draft.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) is planned. The files here do not run agents or change a board.
+**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) currently supports `outline`. The files here do not run agents or change a board.
+
+## Quick start
+
+Run from the project root with GNU Make and Docker. The first build downloads GHC and libraries into a Docker image. Subsequent builds reuse the image.
+
+```sh
+make build
+make test
+make run
+```
+
+The binary is written to `.build/oflow`. The run target previews the example in Docker. On a compatible Linux host you can also run it directly.
+
+```sh
+.build/oflow outline examples/workflow.flow
+.build/oflow outline - < examples/workflow.flow
+```
+
+The preview shows section headings and rule headers indented by four spaces. It skips prompts and hooks. It relies on indentation and cannot validate syntax or predict runtime behavior.
 
 ## Reading a workflow
 

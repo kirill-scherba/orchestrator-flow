@@ -1,0 +1,27 @@
+Backlog:
+    plan_improve_to_ready: plan/improve -> Ready
+    plan_approved_to_ready: plan/approved -> Ready
+    plan_falconer_to_manager: plan/falconer & !plan/manager_assigned -> Backlog
+    manager_find_issues: plan/manager_assigned & !plan/manager_checked -> Backlog
+    disabled merchant_plan: plan/marketing & !plan/marketing_approved -> InReview
+
+Ready:
+    task_maker: plan/improve & !plan/approved -> InReview
+    developer: plan/approved -> InProgress
+
+InProgress:
+    reviewer: plan/approved -> InReview
+
+InReview:
+    merge: approved -> Done
+    plan_to_execute: plan/approved & !ai/approved -> Ready
+    manager_launch_task: plan/improve & !plan/approved -> InReview
+    manager_merge_pr: plan/approved & ai/approved & !approved -> InReview
+    disabled merchant_execute: plan/marketing & plan/marketing_approved & !plan/marketing_done -> Done
+
+schedule:
+    disabled discover_code: every 24h
+    disabled discover_features: every 72h
+
+after_merge:
+    disabled publish_marketing:
