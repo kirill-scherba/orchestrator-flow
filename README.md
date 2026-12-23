@@ -119,12 +119,21 @@ Use distinct input and output paths. Shell redirection truncates the destination
 - [Architecture and compatibility](docs/DESIGN.md)
 - [Status and next steps](docs/STATUS.md)
 
-## Linux package and agent skill
+## Packages and agent skill
 
-GitHub Actions runs `make test` for pushes, pull requests and manual runs.
-Only a tag push also runs `make package` and uploads the archive and checksum.
-Download the oflow-linux-amd64 artifact from the successful tag build.
-Extract the artifact ZIP first. From the directory with both files run
+Each push, pull request and manual run builds and tests five native targets.
+Only a tag push packages binaries and uploads GitHub Actions artifacts. Select
+the artifact for your system and extract the outer Actions ZIP first.
+
+| Target | Archive | Build |
+| --- | --- | --- |
+| linux-amd64 | tar.gz | Static Linux x86-64 |
+| linux-arm64 | tar.gz | Static Linux ARM64 |
+| macos-amd64 | tar.gz | Intel Mac |
+| macos-arm64 | tar.gz | Apple Silicon |
+| windows-amd64 | zip | Windows x64 |
+
+Each archive has a SHA-256 sidecar. For example, on Linux x86-64 run
 
 ```sh
 sha256sum -c oflow-linux-amd64.tar.gz.sha256
@@ -134,9 +143,16 @@ cd oflow-linux-amd64
 ./oflow graph examples/workflow.flow --scenario developer --agents
 ```
 
-Use a compatible Linux x86-64 host with glibc and libgmp. SVG also requires
-Graphviz. The same files are generated locally under .build by make package.
-The tar archive preserves executable permissions. No live configuration is bundled.
+On macOS use `shasum -a 256 -c` with the corresponding checksum file.
+On Windows compare `Get-FileHash .\oflow-windows-amd64.zip` with the checksum,
+extract the ZIP and run `.\oflow.exe check examples/workflow.flow` from its folder.
+The packages are unsigned. SVG requires Graphviz on PATH on every platform.
+No live configuration is bundled.
+
+On Linux, `make test package` builds and tests the native static package.
+On macOS and Windows use `cabal update`, `cabal build exe:oflow` and
+`cabal test` with GHC 9.6.7. The workflow copies the executable from
+`cabal list-bin exe:oflow` into .build before invoking test/package.sh.
 
 The [agent skill](skills/orchestrator-flow/SKILL.md) covers scenario edits and
 verification. The archive includes a self-contained skills/orchestrator-flow

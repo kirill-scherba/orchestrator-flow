@@ -2,6 +2,7 @@
 module Main where
 
 import Control.Monad (unless)
+import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import Data.Either (isLeft)
 import qualified Data.Text.IO as T
 import Flow.Parser (parseFlow)
@@ -26,6 +27,7 @@ assertEqual name expected actual =
 
 main :: IO ()
 main = do
+    setLocaleEncoding utf8
     testAST
     testParser
     testValidator

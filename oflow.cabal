@@ -1,0 +1,37 @@
+cabal-version: 2.4
+name: oflow
+version: 0.1.0
+synopsis: Edit and visualize orchestrator-watchdog workflows
+build-type: Simple
+extra-source-files: examples/workflow.flow, test/outline.txt
+
+common shared
+  default-language: Haskell2010
+  ghc-options: -Wall
+  hs-source-dirs: src
+  other-modules:
+    Outline
+    Flow.AST
+    Flow.Decode
+    Flow.Encode
+    Flow.Format
+    Flow.Graph
+    Flow.Parser
+    Flow.Validate
+  build-depends:
+    base >=4.15 && <5,
+    aeson >=2.0 && <2.3,
+    bytestring, containers, directory, megaparsec >=9.2 && <10,
+    process, text
+
+executable oflow
+  import: shared
+  hs-source-dirs: app
+  main-is: Main.hs
+
+test-suite flow-tests
+  import: shared
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  build-depends: QuickCheck >=2.14 && <2.16

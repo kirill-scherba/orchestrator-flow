@@ -8,7 +8,8 @@ image:
 	mkdir -p .build/app .build/test
 
 build: image
-	$(RUN) $(GHC) -outputdir .build/app app/Main.hs -o .build/oflow
+	$(RUN) $(GHC) -outputdir .build/app app/Main.hs -optl-static -o .build/oflow
+	$(RUN) sh -ec 'readelf -l .build/oflow > .build/elf.txt && ! grep -q INTERP .build/elf.txt'
 
 test: build
 	$(RUN) $(GHC) -outputdir .build/test test/Main.hs -o .build/tests

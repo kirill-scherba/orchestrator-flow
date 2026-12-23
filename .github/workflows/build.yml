@@ -8,24 +8,62 @@ permissions:
   contents: read
 
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+  build:
+    name: oflow-${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux-amd64, runner: ubuntu-24.04 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: macos-amd64, runner: macos-15-intel }
+          - { target: macos-arm64, runner: macos-15 }
+          - { target: windows-amd64, runner: windows-2025 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Build and test
+      - name: Build static executable and test in Docker
+        if: runner.os == 'Linux'
         run: make test
-      - name: Package tagged build
+      - name: Set up native Haskell toolchain
+        if: runner.os != 'Linux'
+        uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2
+        with:
+          ghc-version: '9.6.7'
+          cabal-version: '3.12.1.0'
+      - name: Build and test native executable
+        if: runner.os != 'Linux'
+        run: |
+          cabal update
+          cabal build exe:oflow --enable-tests
+          cabal test --test-show-details=direct
+          mkdir -p .build
+          binary="$(cabal list-bin exe:oflow | tr -d '\r')"
+          suffix=""
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            binary="$(cygpath -u "$binary")"
+            suffix=.exe
+          fi
+          cp "$binary" ".build/oflow$suffix"
+          ".build/oflow$suffix" check examples/workflow.flow
+          ".build/oflow$suffix" outline examples/workflow.flow | tr -d '\r' > .build/outline.txt
+          diff -u test/outline.txt .build/outline.txt
+      - name: Package and smoke test a tagged build
         if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
-        run: make package
-      - name: Publish tested archive and checksum
+        run: |
+          sh test/package.sh "${{ matrix.target }}"
+          mkdir -p dist
+          cp .build/oflow-${{ matrix.target }}.* dist/
+      - name: Upload tested archive and checksum
         if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: oflow-linux-amd64
-          path: |
-            .build/oflow-linux-amd64.tar.gz
-            .build/oflow-linux-amd64.tar.gz.sha256
+          name: oflow-${{ matrix.target }}
+          path: dist/
           if-no-files-found: error

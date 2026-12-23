@@ -26,6 +26,8 @@ No host configuration changes or automatic restarts are part of this milestone.
 
 ## Distribution
 
-CI builds and tests with `make test`. Only tag pushes produce a Linux amd64
-artifact and SHA-256 file. Run `make test package` to reproduce a tag build. The package includes the orchestrator-flow skill
-and its language reference. The skill describes candidate editing, not activation.
+Tag pushes package Linux amd64 and arm64 static binaries, macOS Intel and
+Apple Silicon binaries, and Windows x64. Each job tests its extracted archive
+and uploads it with a SHA-256 checksum. Other runs only build and test.
+The package includes the orchestrator-flow skill and its language reference.
+The skill describes candidate editing, not activation.

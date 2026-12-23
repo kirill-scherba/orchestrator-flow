@@ -1,0 +1,5 @@
+*.hs text eol=lf
+*.sh text eol=lf
+*.flow text eol=lf
+*.md text eol=lf
+test/outline.txt text eol=lf
