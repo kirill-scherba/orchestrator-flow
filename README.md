@@ -21,7 +21,7 @@ The binary is written to `.build/oflow`. The run target previews the example in 
 .build/oflow outline - < examples/workflow.flow
 ```
 
-The preview shows section headings and rule headers indented by four spaces. It skips prompts and hooks. It relies on indentation and cannot validate syntax or predict runtime behavior.
+The preview shows section headings, attached `##` descriptions and rule headers indented by four spaces. It skips prompts and hooks. It relies on indentation and cannot validate syntax or predict runtime behavior.
 
 ## Reading a workflow
 
@@ -31,6 +31,7 @@ Backlog:
         type bridge
 
 Ready:
+    ## AI executes the task: writes code, tests, creates a PR
     developer: plan/approved -> InProgress
         agent master
         model $KIMI

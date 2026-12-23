@@ -21,4 +21,4 @@ Check and fmt do not write the input. Send diagnostics with file, line, column a
 3. Check task_maker start versus target, manager_merge_pr self-transition, and merchant_execute label timing.
 4. Preserve embedded quotes, Unicode, literal placeholders, disabled rules and omitted optional fields.
 5. Test invalid indentation, unknown fields, duplicate names, missing constants and contradictory labels.
-6. Verify formatter idempotence. JSON loses comments, constant names and source layout. Round-trip equality applies to configuration semantics.
+6. Verify formatter idempotence. JSON retains `##` descriptions but loses ordinary comments, constant names and source layout. Round-trip equality applies to configuration semantics.

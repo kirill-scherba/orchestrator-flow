@@ -7,10 +7,13 @@ import Data.List (dropWhileEnd, intercalate, isPrefixOf, isSuffixOf)
 outline :: String -> String
 outline input = intercalate "\n" (map unlines (sections meaningful))
   where
-    meaningful = [line | raw <- lines input,
-                         let line = dropWhileEnd isSpace raw,
-                         let body = dropWhile isSpace line,
-                         not (null body || "#" `isPrefixOf` body)]
+    meaningful = attach [] (map (dropWhileEnd isSpace) (lines input))
+    attach _ [] = []
+    attach pending (line:rest)
+      | "    ##" `isPrefixOf` line = attach (line:pending) rest
+      | null line || "#" `isPrefixOf` dropWhile isSpace line = attach [] rest
+      | isRule line = intercalate "\n" (reverse (line:pending)) : attach [] rest
+      | otherwise = line : attach [] rest
     sections [] = []
     sections (header:rest)
       | indented header = sections rest

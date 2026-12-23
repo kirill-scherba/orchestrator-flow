@@ -5,7 +5,7 @@
 - Draft grammar and CLI contract documented.
 - Example covers 16 scenarios: 13 board rules, two schedules and one after-merge trigger. Five are disabled.
 - The example comes from a December 2026 workflow snapshot. It excludes infrastructure settings.
-- Docker builds the Haskell CLI with GHC 9.0.2. The outline command previews rule headers from files or stdin. Tests cover basic examples, a QuickCheck property and the full example output.
+- Docker builds the Haskell CLI with GHC 9.0.2. The outline command previews descriptions and rule headers from files or stdin. Tests cover basic examples, a QuickCheck property and the full example output.
 
 ## Next milestone
 

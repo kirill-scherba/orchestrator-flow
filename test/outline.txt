@@ -1,27 +1,43 @@
 Backlog:
+    ## Promotes issue from Backlog to Ready when the improvement label is set
     plan_improve_to_ready: plan/improve -> Ready
+    ## Promotes issue from Backlog to Ready when the plan is approved
     plan_approved_to_ready: plan/approved -> Ready
+    ## Switch falconer issue with plan/falconer to manager with plan/manager_assigned
     plan_falconer_to_manager: plan/falconer & !plan/manager_assigned -> Backlog
+    ## Managers find issues to work on
     manager_find_issues: plan/manager_assigned & !plan/manager_checked -> Backlog
+    ## Купец составляет маркетинговый план для проекта
     disabled merchant_plan: plan/marketing & !plan/marketing_approved -> InReview
 
 Ready:
+    ## AI expands issue into a full implementation plan and saves it back
     task_maker: plan/improve & !plan/approved -> InReview
+    ## AI executes the task: writes code, tests, creates a PR
     developer: plan/approved -> InProgress
 
 InProgress:
+    ## AI reviews the PR and adds ai/approved label if everything is correct
     reviewer: plan/approved -> InReview
 
 InReview:
+    ## Merges the PR when approved by a human
     merge: approved -> Done
+    ## Returns issue from In review to Ready when plan is approved but AI review not yet passed (or not needed)
     plan_to_execute: plan/approved & !ai/approved -> Ready
+    ## Managers launch tasks after plan/improve
     manager_launch_task: plan/improve & !plan/approved -> InReview
+    ## Managers merge PRs
     manager_merge_pr: plan/approved & ai/approved & !approved -> InReview
+    ## Купец выполняет утверждённый маркетинговый план
     disabled merchant_execute: plan/marketing & plan/marketing_approved & !plan/marketing_done -> Done
 
 schedule:
+    ## Proactively analyzes codebase quality and creates improvement issues (schedule: 24h)
     disabled discover_code: every 24h
+    ## Proactively suggests new features and architectural improvements (schedule: 72h)
     disabled discover_features: every 72h
 
 after_merge:
+    ## After a PR is merged, summarizes changes and creates marketing content
     disabled publish_marketing:

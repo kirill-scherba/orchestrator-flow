@@ -4,7 +4,18 @@ This draft covers the [example](../examples/workflow.flow). It describes configu
 
 ## Layout
 
-UTF-8, four spaces per level. A section starts at column one. Scenario headers use four spaces and fields use eight. Blank lines and lines whose first non-space character is # are ignored. A # inside a string is literal. No inline comments. Names are case-sensitive. Reject duplicate sections, scenario names (even across sections), constants and fields.
+UTF-8, four spaces per level. A section starts at column one. Scenario headers use four spaces and fields use eight. A single `#` starts an ordinary comment. Blank lines and ordinary comments break description blocks. A # inside a string is literal. No inline comments. Names are case-sensitive. Reject duplicate sections, scenario names (even across sections), constants and fields.
+
+## Scenario descriptions
+
+```text
+Ready:
+    ## Expand the issue into an implementation plan.
+    ## Save the plan on the issue.
+    task_maker: plan/improve & !plan/approved -> InReview
+```
+
+Place consecutive `##` lines directly above a scenario at the same indentation, including disabled scenarios, schedules and after-merge triggers. Remove the marker and one optional space, then join the lines with LF to form the JSON `description`. A bare `##` represents an empty line. Without a block, omit the field. Decode each line back to a separate marker. Treat the text literally, without constant expansion. The planned checker rejects detached blocks and explicit `description` fields.
 
 ## Status names
 
@@ -52,7 +63,7 @@ These fragments illustrate headers. The first emits trigger.type = schedule and 
 ## Fields
 
 - `defaults:` supplies retry (nonnegative integer) and on_failure (string) to all rules. Explicit values override defaults. Decode may factor out a field only when present with the same value in every rule.
-- String fields are type, agent, model, prompt, description, merge_method and on_failure. Use a bare token, a JSON string or a constant reference. A missing type stays absent. The fixture uses bridge and merge as explicit types.
+- String fields are type, agent, model, prompt, merge_method and on_failure. Use a bare token, a JSON string or a constant reference. A missing type stays absent. The fixture uses bridge and merge as explicit types.
 - delete_branch, pull_main and remove_worktree take true or false. projects takes a comma-separated string list.
 - on_start and on_complete take a nested field and its value. The fixture uses status (status reference), action (string) and add_labels (comma-separated list). Merge distinct nested keys into one object. Reject duplicate nested keys.
 - `on_start status InProgress` sets on_start.status independently of next_status. For task_maker the start status is In progress and the target is In review.
