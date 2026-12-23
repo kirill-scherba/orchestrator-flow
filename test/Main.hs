@@ -5,6 +5,9 @@ import Control.Monad (unless)
 import Data.Either (isLeft)
 import qualified Data.Text.IO as T
 import Flow.Parser (parseFlow)
+import Flow.Encode (encodeFlow, environmentNames)
+import qualified Data.Aeson as JSON
+import qualified Data.ByteString.Lazy.Char8 as Bytes
 import Flow.Validate (renderIssue, validate)
 import Data.List (isInfixOf)
 import qualified Flow.AST as F
@@ -21,6 +24,7 @@ main = do
     testAST
     testParser
     testValidator
+    testEncoder
     assertEqual "empty" "" (outline "# Notes\n\n")
     assertEqual "metadata" "" (outline "defaults:\n    retry 0\nconst A = \"x:\"\n")
     assertEqual "CRLF" "Ready:\n    a: x -> Done\n"
@@ -119,3 +123,27 @@ testValidator = do
     check "after_merge:\n    disabled x:\n        on_complete action $BAD" ["Unknown constant"]
     check "Missing:\n    x: ok -> \"Custom\"" ["Unknown status 'Missing'"]
     check (pre <> "    x: ok -> Ready\n        retry 1\n        retry 0") ["Duplicate field 'retry'"]
+
+testEncoder :: IO ()
+testEncoder = do
+    let source = "settings:\n    timeout 1h\n    max_concurrent 2\ngit:\n    github_token env(\"TOKEN\")\nstatuses:\n    in_review = \"In review\"\nterminal: InReview, Icebox\ndefaults:\n    retry 2\nInReview:\n    ## Тест\n    z: a & !b -> InReview\n        on_start status InReview\n        on_start add_labels done\n        retry 0\n    a: ok -> InReview\n        agent master\n        prompt $P\nconst P = \"Hi #{issue_number}\"\nschedule:\n    disabled job: every 24h\n        agent bot\nafter_merge:\n    publish:\n        agent bot"
+    tree <- either die pure (parseFlow "-" source)
+    unless (environmentNames tree == ["TOKEN"] && isLeft (encodeFlow [] tree))
+        (die "Expected missing environment variable")
+    bytes <- either (die . show) pure (encodeFlow [("TOKEN","synthetic")] tree)
+    let expected = unlines
+            [ "{\"timeout\":\"1h\",\"max_concurrent\":2,\"git\":{\"github_token\":\"synthetic\"},"
+            , "\"statuses\":{\"in_review\":\"In review\"},\"terminal_statuses\":[\"In review\",\"Icebox\"],"
+            , "\"scenarios\":{\"z\":{\"description\":\"\\u0422\\u0435\\u0441\\u0442\",\"type\":\"bridge\","
+            , "\"trigger_status\":\"In review\",\"next_status\":\"In review\",\"required_labels\":[\"a\"],"
+            , "\"without_labels\":[\"b\"],\"retry\":0,\"on_start\":{\"status\":\"In review\",\"add_labels\":[\"done\"]}},"
+            , "\"a\":{\"trigger_status\":\"In review\",\"next_status\":\"In review\",\"required_labels\":[\"ok\"],"
+            , "\"agent\":\"master\",\"prompt\":\"Hi #{issue_number}\",\"retry\":2},"
+            , "\"job\":{\"trigger\":{\"type\":\"schedule\",\"schedule\":{\"every\":\"24h\"}},\"disable\":true,\"agent\":\"bot\",\"retry\":2},"
+            , "\"publish\":{\"trigger\":{\"type\":\"after_merge\"},\"agent\":\"bot\",\"retry\":2}}}"
+            ]
+    value <- either die pure (JSON.eitherDecode (Bytes.pack expected) :: Either String JSON.Value)
+    unless (JSON.eitherDecode bytes == Right value) (die "Encoded JSON mismatch")
+    unless ("\"scenarios\":{\"z\":" `isInfixOf` Bytes.unpack bytes) (die "Scenario order changed")
+    invalid <- either die pure (parseFlow "-" "settings:\n    scenarios 1")
+    unless (isLeft (encodeFlow [] invalid)) (die "Reserved root key collision")

@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module Flow.Validate (Issue(..), validate, renderIssue) where
+module Flow.Validate (Issue(..), alias, validate, renderIssue) where
 
 import Data.Char (toUpper)
 import Data.List (sortOn)
@@ -72,6 +72,10 @@ validate (Workflow ds) = sortOn (\(Issue p _) -> startOffset p) $ concat
     common (At p s) = (p,name s,fields s)
 
     checkDeclaration (At _ d) = case d of
+        Settings "settings" es -> entries es ++
+            [Issue p ("Reserved root key " <> k) | At p (k,_) <- es,
+                k `elem` ["scenarios","statuses","terminal_statuses","git","experimental",
+                          "opencode","mcp_servers","notify","matrica_board","locks","projects","sources"]]
         Settings _ es -> entries es
         Defaults fs -> checkFields fs ++
             [Issue p ("Invalid default '" <> key f <> "'") |

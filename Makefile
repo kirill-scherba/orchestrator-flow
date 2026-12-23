@@ -22,3 +22,11 @@ run: build
 
 repl: image
 	docker run --rm -it --network none --user $(shell id -u):$(shell id -g) -v "$(CURDIR):/work:ro" $(IMAGE) ghci -isrc src/Outline.hs
+
+.PHONY: example
+example: build
+	$(RUN) env -i OPENCODE_URL=fixture GITHUB_TOKEN=fixture GITHUB_MCP_URL=fixture \
+	    GITLAB_MCP_URL=fixture MEMORY_MCP_URL=fixture DISCORD_MCP_URL=fixture \
+	    PROLOG_MCP_URL=fixture DISCORD_WEBHOOK_URL=fixture \
+	    .build/oflow encode examples/workflow.flow > .build/example.json.tmp
+	mv .build/example.json.tmp .build/example.json

@@ -1,6 +1,9 @@
 # Status
 
-## Design preview
+## Current CLI
+
+- Flow.Encode implements standalone JSON generation. The 16 sample scenarios match the comparison snapshot by name after normalizing four explicit false disable flags. Scenario order differs. Both status sections match. Infrastructure uses synthetic values.
+- Use make example for a sanitized candidate. The decoder and formatter remain planned.
 
 - Flow.AST defines the source tree and implicit bridge rule. Tests construct AST values directly. Flow.Parser uses Megaparsec to build this tree. The check command accepts files and stdin. Tests cover all three trigger forms, infrastructure, descriptions, hooks and invalid input.
 - Flow.Validate checks references, duplicates, default keys and label contradictions. The CLI reports semantic errors together after a successful parse.
@@ -12,8 +15,8 @@
 
 ## Next milestone
 
-1. Confirm status aliases, default handling and the proposed --base contract with the maintainer.
+1. Confirm status aliases, default handling and ordering requirements with the maintainer.
 2. Check the watchdog loader for rule ordering, label matching and absent versus false behavior.
-3. Implement JSON conversion and formatting. Test against a sanitized fixture before integrating with the editor.
+3. Implement JSON decoding and formatting. Test against a sanitized fixture before integrating with the editor.
 
 No host configuration changes or automatic restarts are part of this milestone.

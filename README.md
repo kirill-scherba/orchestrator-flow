@@ -2,7 +2,7 @@
 
 A workflow language for editing the scenario configuration of `orchestrator-watchdog`.
 
-**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline` and `check`. The files here do not run agents or change a board.
+**CLI prototype.** Start with the [16-scenario example](examples/workflow.flow). The Haskell CLI (`oflow`) supports `outline`, `check` and `encode`. The files here do not run agents or change a board.
 
 ## Quick start
 
@@ -51,15 +51,27 @@ Try changing the developer model without changing the reviewer, then find every 
 
 After parsing, check reports unknown status aliases and constants, duplicate definitions and fields, invalid defaults and contradictory label conditions in source order. It checks disabled scenarios too. A unique one-character correction is suggested when available. Quoted status names and unmapped terminal names are literal. This does not check live board columns, provider availability or the watchdog infrastructure schema.
 
+## Encode a workflow
+
+Run `make example` to build `.build/example.json` with synthetic values for every environment reference. This file is for inspection only.
+
+For a trusted workflow with the required variables set, generate a private candidate in a fresh directory.
+
+```sh
+umask 077
+.build/oflow encode workflow.flow > candidate.json
+```
+
+Use `-` for stdin. The encoder emits compact UTF-8 JSON in source scenario order. Missing variables and invalid workflows fail before any JSON is written. The shell still truncates the destination before running the command. Do not share generated files or run untrusted workflows with sensitive environment variables. Review the order, settings and credentials before deployment. Encoding never restarts the watchdog.
+
 ## Proposed conversion and formatting commands
 
 ```sh
 oflow decode config.json > workflow.flow
 oflow fmt workflow.flow > formatted.flow
-oflow encode workflow.flow --base config.json > candidate.json
 ```
 
-Use distinct input and output paths. Shell redirection truncates the destination before the tool runs. Keep the base and candidate private because they can contain credentials.
+Use distinct input and output paths. Shell redirection truncates the destination before the tool runs. Keep inputs and outputs private because they can contain credentials.
 
 ## Project notes
 
