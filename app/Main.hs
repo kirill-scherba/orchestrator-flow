@@ -27,6 +27,9 @@ main = do
     hSetEncoding stderr utf8
     args <- getArgs
     case args of
+        ["--version"] -> putStrLn "oflow 0.1.1"
+        ["--help"] -> putStr helpText
+        [] -> putStr helpText
         ["fmt", path] -> do
             input <- if path == "-" then T.getContents else T.readFile path
             either die T.putStr (formatFlow path input)
@@ -66,3 +69,23 @@ renderSVG source = do
     case code of
         ExitSuccess -> putStr svg
         _ -> die err
+
+helpText :: String
+helpText = unlines
+    [ "oflow - orchestrator-watchdog workflow tools"
+    , "Usage: oflow COMMAND FILE [OPTIONS]"
+    , "Use - for stdin. Output goes to stdout. Inputs are never modified."
+    , ""
+    , "  outline   Preview scenario headers without validation"
+    , "  check     Check syntax, references and rule conditions"
+    , "  fmt       Format valid Flow while preserving comments"
+    , "  encode    Write watchdog JSON, resolving environment variables"
+    , "  decode    Import JSON and verify a round trip"
+    , "  graph     Draw declared transitions (default: Mermaid)"
+    , "  --version Print the executable version"
+    , "  --help    Show this help"
+    , ""
+    , G.usage
+    , "SVG requires Graphviz. Encoded and decoded files can contain secrets."
+    , "Example: oflow graph examples/workflow.flow --agents --labels"
+    ]

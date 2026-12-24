@@ -1,6 +1,6 @@
 cabal-version: 2.4
 name: oflow
-version: 0.1.0
+version: 0.1.1
 synopsis: Edit and visualize orchestrator-watchdog workflows
 build-type: Simple
 extra-source-files: examples/workflow.flow, test/outline.txt

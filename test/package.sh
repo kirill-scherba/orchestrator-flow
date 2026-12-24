@@ -17,6 +17,9 @@ if [ -n "${1:-}" ] && [ "$1" != "$platform" ]; then
     exit 1
 fi
 archive=oflow-$platform
+version=$(awk '/^version:/ {print $2}' oflow.cabal)
+[ -n "$version" ]
+[ "${GITHUB_REF_NAME:-v$version}" = "v$version" ] || { echo "Tag and Cabal version differ" >&2; exit 1; }
 root="$work/$archive"
 mkdir -p "$root/skills/orchestrator-flow" "$root/examples" "$root/docs"
 cp ".build/$exe" README.md "$root/"
@@ -41,6 +44,9 @@ checksum() {
 }
 (cd "$out" && checksum "$file" > "$file.sha256" && checksum -c "$file.sha256")
 cd "$work/check/$archive"
+test "$("./$exe" --version | tr -d "\r")" = "oflow $version"
+"./$exe" --help > "$work/help"
+grep -q "oflow graph" "$work/help"
 "./$exe" check examples/workflow.flow
 # Execute the example exactly as distributed to agents.
 awk '/^```text$/ {printBlock=1; next} /^```$/ {printBlock=0} printBlock' skills/orchestrator-flow/SKILL.md > "$work/rule"

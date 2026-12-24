@@ -31,3 +31,10 @@ Apple Silicon binaries, and Windows x64. Each job tests its extracted archive
 and uploads it with a SHA-256 checksum. Other runs only build and test.
 The package includes the orchestrator-flow skill and its language reference.
 The skill describes candidate editing, not activation.
+
+## Release process
+
+Set the Cabal and CLI versions together. Tag the tested commit with v followed
+by the version. Each extracted binary must print the expected version and help.
+The release job checks all five archives before creating a GitHub Release.
+Branch builds never publish. The first release configured this way is v0.1.1.

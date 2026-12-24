@@ -12,6 +12,8 @@ Run from the project root with GNU Make and Docker. The first build downloads GH
 make build
 make test
 make run
+.build/oflow --version
+.build/oflow --help
 ```
 
 The binary is written to `.build/oflow`. The run target previews the example in Docker. On a compatible Linux host you can also run it directly.
@@ -122,7 +124,7 @@ Use distinct input and output paths. Shell redirection truncates the destination
 ## Packages and agent skill
 
 Each push, pull request and manual run builds and tests five native targets.
-Only a tag push packages binaries and uploads GitHub Actions artifacts. Select
+Only a tag push packages binaries. A matching v-prefixed version tag publishes all five archives and checksums to [GitHub Releases](https://github.com/kirill-scherba/orchestrator-flow/releases) after every target succeeds. For the Actions artifacts select
 the artifact for your system and extract the outer Actions ZIP first.
 
 | Target | Archive | Build |
